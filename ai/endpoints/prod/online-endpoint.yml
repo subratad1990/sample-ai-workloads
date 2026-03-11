@@ -1,0 +1,7 @@
+$schema: https://azuremlschemas.azureedge.net/latest/managedOnlineEndpoint.schema.json
+name: endpoint-prod
+description: "Online inference endpoint — prod"
+auth_mode: key
+
+traffic:
+  blue: 100

@@ -1,0 +1,8 @@
+$schema: https://azuremlschemas.azureedge.net/latest/managedOnlineEndpoint.schema.json
+name: endpoint-dev
+description: "Online inference endpoint — dev"
+auth_mode: key
+
+# Traffic routing — add deployments here
+traffic:
+  blue: 100

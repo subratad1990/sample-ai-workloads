@@ -1,0 +1,7 @@
+# Azure AI Foundry workspace configuration — prod
+# Used by scripts/ai-foundry-deploy.sh
+# These values must match vars set in GitHub Actions → Settings → Variables
+
+workspace_name: aml-ws-prod          # AI_FOUNDRY_WORKSPACE_PROD
+resource_group: rg-ai-prod           # AZURE_RESOURCE_GROUP_PROD
+location: eastus

@@ -1,0 +1,4 @@
+$schema: https://azuremlschemas.azureedge.net/latest/batchEndpoint.schema.json
+name: batch-endpoint-dev
+description: "Batch inference endpoint — dev"
+auth_mode: aad_token

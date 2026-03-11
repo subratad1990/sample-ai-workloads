@@ -1,0 +1,49 @@
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.backup
+*.tfplan
+tfplan-*.tfplan
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+crash.log
+
+# Helm
+*.tgz
+
+# AI / ML — large model files go in Azure ML, not git
+data/**/*
+!data/.gitkeep
+*.safetensors
+*.onnx
+*.gguf
+*.bin
+*.pt
+*.pth
+*.pkl
+*.pickle
+model_files.txt
+modelscan-results.json
+pii-scan-results.json
+
+# Secrets — never commit these
+*.env
+.env.*
+secrets.yaml
+secrets.yml
+*-secrets.yaml
+*-secrets.yml
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db

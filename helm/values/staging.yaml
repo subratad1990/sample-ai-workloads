@@ -1,0 +1,15 @@
+replicaCount: 2
+
+image:
+  tag: "staging"
+
+resources:
+  requests:
+    cpu: "500m"
+    memory: "1Gi"
+  limits:
+    cpu: "2000m"
+    memory: "4Gi"
+
+aiConfig:
+  maxBatchSize: "16"

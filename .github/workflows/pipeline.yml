@@ -1,0 +1,80 @@
+name: Pipeline
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - 'feature/**'
+      - 'fix/**'
+      - 'release/**'
+      - 'hotfix/**'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        default: 'dev'
+        type: choice
+        options: [dev, staging, prod]
+      terraform-apply:
+        description: 'Run terraform apply (true = deploy, false = plan only)'
+        required: false
+        default: 'false'
+        type: string
+      ai-workload:
+        description: 'AI workload scope'
+        required: false
+        default: 'all'
+        type: choice
+        options: [all, foundry, aks, ingestion]
+
+# -------------------------------------------------------
+# Reusable workflow calls to subratad1990/devsecops-framework
+# -------------------------------------------------------
+
+jobs:
+
+  # Step 1: Security scanning — includes AI supply chain checks
+  #   - Gitleaks (secrets incl. AI provider keys)
+  #   - CodeQL SAST (Python)
+  #   - Checkov IaC scan
+  #   - ModelScan (model file integrity)
+  #   - Presidio PII scan (training data)
+  #   - HuggingFace source verification (allowlist + checksums)
+  security:
+    uses: subratad1990/devsecops-framework/.github/workflows/ci-security.yml@main
+    with:
+      deployment-mode: "ai"
+      languages: "python"
+      iac-paths: "./terraform,./helm"
+      model-source: "huggingface"
+    secrets: inherit
+
+  # Step 2: Quality & compliance — SBOM enriched with model metadata
+  quality:
+    needs: security
+    uses: subratad1990/devsecops-framework/.github/workflows/ci-quality.yml@main
+    with:
+      deployment-mode: "ai"
+    secrets: inherit
+
+  # Step 3: Deploy — Terraform + Helm + Azure AI Foundry endpoint provisioning
+  #   dev     → auto-approved
+  #   staging → 1 reviewer required (configure in repo Settings → Environments)
+  #   prod    → 2 reviewers required (configure in repo Settings → Environments)
+  deploy:
+    needs: [security, quality]
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    uses: subratad1990/devsecops-framework/.github/workflows/cd-deployment.yml@main
+    with:
+      deployment-mode: "ai"
+      environment: ${{ github.event.inputs.environment || 'dev' }}
+      terraform-dir: "./terraform"
+      helm-chart-dir: "./helm"
+      helm-release-name: ${{ github.event.repository.name }}
+      helm-namespace: "ai-serving"
+      ai-workload: ${{ github.event.inputs.ai-workload || 'all' }}
+      terraform-apply: ${{ github.event.inputs.terraform-apply || 'false' }}
+    secrets: inherit

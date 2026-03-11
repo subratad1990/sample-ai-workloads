@@ -1,0 +1,78 @@
+# AI Model Allowlist Policy — project-specific copy
+# Customize this file for your project's approved models.
+# The pipeline runs hf-source-verify.sh against this file.
+#
+# Base template copied from subratad1990/devsecops-framework
+# CIS Control: AI Supply Chain - Model Integrity
+
+# =============================================
+# APPROVED MODEL ORGANIZATIONS (HuggingFace Hub)
+# =============================================
+# Models from these organizations are approved for use.
+# Models NOT from an approved org require explicit approval in approved_models.
+
+approved_organizations:
+  - "microsoft"              # Azure AI / Phi models
+  - "openai"                 # OpenAI models on HF
+  - "meta-llama"             # Meta Llama models
+  - "mistralai"              # Mistral models
+  - "google"                 # Google models (Gemma, etc.)
+  - "huggingface"            # HuggingFace official models
+  - "sentence-transformers"  # Embedding models
+  - "BAAI"                   # BGE embedding models
+
+# =============================================
+# EXPLICITLY APPROVED MODELS
+# =============================================
+# Format: organization/model-name
+# Add models here after security review by your AI team.
+
+approved_models:
+  # Add your project-specific approved models here.
+  # Example:
+  # - "microsoft/Phi-3-mini-4k-instruct"
+  # - "meta-llama/Llama-3-8B-Instruct"
+  # - "sentence-transformers/all-MiniLM-L6-v2"
+
+# =============================================
+# BLOCKED MODEL FORMATS
+# =============================================
+# These formats allow arbitrary code execution on load.
+# Use .safetensors instead.
+
+blocked_formats:
+  - ".pkl"
+  - ".pickle"
+  - ".pt"
+  - ".pth"
+
+allowed_formats:
+  - ".safetensors"
+  - ".onnx"
+  - ".gguf"
+  - ".bin"
+
+# =============================================
+# MODEL CHECKSUMS (SHA256)
+# =============================================
+# Register SHA256 checksums here before deploying to prod.
+# Run: sha256sum <model_file> to get the checksum.
+
+model_checksums: {}
+# Example:
+# model_checksums:
+#   model.safetensors: "abc123..."
+#   config.json: "def456..."
+
+# =============================================
+# SCAN POLICY
+# =============================================
+
+scan_policy:
+  block_on_malicious: true
+  block_on_unapproved_source: false  # set true once allowlist is fully populated
+  block_on_blocked_format: true
+  block_on_missing_checksum: false   # set true once all models are registered above
+  block_severity:
+    - CRITICAL
+    - HIGH

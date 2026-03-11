@@ -1,0 +1,4 @@
+$schema: https://azuremlschemas.azureedge.net/latest/batchEndpoint.schema.json
+name: batch-endpoint-staging
+description: "Batch inference endpoint — staging"
+auth_mode: aad_token
